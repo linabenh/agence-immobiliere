@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"> 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agence Immobilière | Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        .main-container { margin-top: 30px; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        h1 { color: #0d6efd; font-weight: 800; letter-spacing: -1px; }
+        .search-card { background-color: #f1f8ff; border: none; border-left: 5px solid #0d6efd; border-radius: 10px; }
+        .badge-statut { min-width: 95px; font-size: 0.8rem; padding: 0.5em 1em; border-radius: 50px; }
+        
+        /* STYLE AGENT */
+        .img-container { position: relative; width: 70px; height: 50px; margin: auto; }
+        .img-preview { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; border: 1px solid #dee2e6; transition: transform 0.3s ease; }
+        .img-preview:hover { transform: scale(1.5); z-index: 10; position: relative; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .photo-count { position: absolute; bottom: -5px; right: -5px; background: #0d6efd; color: white; font-size: 0.65rem; padding: 2px 6px; border-radius: 10px; border: 2px solid white; font-weight: bold; }
+
+        /* STYLE VISITEUR */
+        .bien-card { transition: all 0.3s cubic-bezier(.25,.8,.25,1); border: none; border-radius: 15px; background: #fff; height: 100%; }
+        .bien-card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important; }
+        .card-img-wrapper { height: 220px; overflow: hidden; position: relative; border-radius: 15px 15px 0 0; background-color: #eee; }
+        .card-img-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .bien-card:hover .card-img-wrapper img { transform: scale(1.1); }
+        .price-tag { font-size: 1.4rem; color: #198754; font-weight: 800; }
+        .type-badge { position: absolute; top: 15px; left: 15px; z-index: 2; padding: 5px 15px; border-radius: 50px; font-weight: 600; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+    <div class="container main-container mb-5">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+            <div>
+                <h1><i class="bi bi-building-check"></i> IMMO FST</h1>
+                <div class="mt-1">
+                    <span sec:authorize="isAnonymous()" class="badge bg-light text-secondary border">
+                        <i class="bi bi-eye"></i> Catalogue Public
+                    </span>
+                    <span sec:authorize="hasRole('CLIENT')" class="badge bg-info-subtle text-info border border-info">
+                        <i class="bi bi-person"></i> Client : <span sec:authentication="name"></span>
+                    </span>
+                    <span sec:authorize="hasRole('AGENT')" class="badge bg-primary-subtle text-primary border border-primary">
+                        <i class="bi bi-shield-lock"></i> Agent : <span sec:authentication="name"></span>
+                    </span>
+                </div>
+            </div>
+            
+            <div class="d-flex align-items-center gap-2">
+                <div sec:authorize="isAnonymous()" class="d-flex gap-2">
+                    <a th:href="@{/inscription}" class="btn btn-outline-primary shadow-sm">S'inscrire</a>
+                    <a th:href="@{/connexion}" class="btn btn-primary shadow-sm">Connexion</a>
+                </div>
+
+                <div sec:authorize="isAuthenticated()" class="d-flex gap-2 align-items-center">
+                    
+                    <span sec:authorize="hasRole('CLIENT')">
+                        <a th:href="@{/mes-messages}" class="btn btn-outline-info shadow-sm me-2">
+                            <i class="bi bi-chat-dots"></i> Mes Messages
+                        </a>
+                    </span>
+
+                    <span sec:authorize="hasRole('AGENT')" class="d-flex gap-2">
+                        <a th:href="@{/messages/liste}" class="btn btn-outline-primary shadow-sm">
+                            <i class="bi bi-inbox"></i> Boîte Réception
+                        </a>
+                        <a th:href="@{/formBiens}" class="btn btn-success shadow-sm">
+                            <i class="bi bi-plus-lg"></i> Nouveau Bien
+                        </a>
+                    </span>
+
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-outline-danger shadow-sm">Déconnexion</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card search-card mb-4 shadow-sm">
+            <div class="card-body p-4">
+                <form th:action="@{/biens}" method="get" class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Ville</label>
+                        <input type="text" name="ville" class="form-control" th:value="${param.ville}" placeholder="Toutes les villes">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Type</label>
+                        <select name="type" class="form-select">
+                            <option value="">Tous les types</option>
+                            <option th:each="t : ${T(com.fst.immobilier.entity.TypeBien).values()}" 
+                                    th:value="${t}" th:text="${t}"
+                                    th:selected="${param.type != null and param.type[0] == t.name()}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold small text-muted text-uppercase">Budget Max (DT)</label>
+                        <input type="number" name="prixMax" class="form-control" th:value="${param.prixMax}">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end gap-2">
+                        <button type="submit" class="btn btn-primary w-100 fw-bold">Filtrer</button>
+                        <a th:href="@{/biens}" class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise"></i></a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div sec:authorize="hasRole('CLIENT') or isAnonymous()" class="row g-4 mt-2">
+            <th:block th:each="b : ${biens}">
+                <div th:if="${b.statut.name() == 'PUBLIE'}" class="col-md-6 col-lg-4">
+                    <div class="card shadow-sm bien-card">
+                        <div class="card-img-wrapper">
+                            <span class="badge bg-dark type-badge shadow" th:text="${b.type}"></span>
+                            <img th:src="@{/uploads/{url}(url=${not #lists.isEmpty(b.photos) ? (not #lists.isEmpty(b.photos.?[principale]) ? b.photos.?[principale][0].url : b.photos[0].url) : 'default.jpg'})}" 
+                                 onerror="this.src='https://via.placeholder.com/400x300?text=Pas+d+image'">
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title fw-bold text-truncate" th:text="${b.titre}"></h5>
+                            <p class="text-muted small mb-3">
+                                <i class="bi bi-geo-alt-fill text-danger"></i> <span th:text="${b.ville}"></span>
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <span class="price-tag" th:text="${#numbers.formatDecimal(b.prix, 1, 'WHITESPACE', 0, 'POINT')} + ' DT'"></span>
+                                <div class="text-secondary small">
+                                    <span class="me-2"><i class="bi bi-arrows-fullscreen"></i> [[${b.surface}]]m²</span>
+                                    <span><i class="bi bi-door-open"></i> [[${b.nbPieces}]]p.</span>
+                                </div>
+                            </div>
+                            <div class="mt-auto">
+                                <a th:href="@{/biens/{id}(id=${b.id})}" class="btn btn-outline-primary w-100 rounded-pill fw-bold">
+                                    Consulter l'annonce
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </th:block>
+        </div>
+
+        <div sec:authorize="hasRole('AGENT')" class="table-responsive mt-3">
+            <table class="table table-hover align-middle border shadow-sm">
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th>Réf.</th>
+                        <th>Aperçu</th> 
+                        <th>Désignation</th>
+                        <th>Prix</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="b : ${biens}">
+                        <td th:text="${b.reference}" class="text-center small fw-bold text-muted"></td>
+                        <td class="text-center">
+                            <div th:if="${not #lists.isEmpty(b.photos)}" class="img-container">
+                                <img th:src="@{/uploads/{url}(url=${not #lists.isEmpty(b.photos.?[principale]) ? b.photos.?[principale][0].url : b.photos[0].url})}" class="img-preview shadow-sm">
+                            </div>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-primary" th:text="${b.titre}"></div>
+                            <div class="small text-muted" th:text="${b.ville}"></div>
+                        </td>
+                        <td class="text-end fw-bold text-success" th:text="${#numbers.formatDecimal(b.prix, 1, 'WHITESPACE', 0, 'POINT')} + ' DT'"></td>
+                        <td class="text-center">
+                            <span th:classappend="${b.statut.name() == 'PUBLIE' ? 'bg-success' : (b.statut.name() == 'VENDU' ? 'bg-warning' : 'bg-secondary')}"
+                                  class="badge badge-statut" th:text="${b.statut}"></span>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group">
+                                <a th:href="@{/edit(id=${b.id})}" class="btn btn-warning btn-sm text-white" title="Modifier"><i class="bi bi-pencil-square"></i></a>
+                                <a th:href="@{/delete(id=${b.id})}" onclick="return confirm('Supprimer définitivement ?')" class="btn btn-danger btn-sm" title="Supprimer"><i class="bi bi-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div th:if="${#lists.isEmpty(biens)}" class="text-center py-5">
+            <i class="bi bi-search text-muted opacity-25 fs-1"></i>
+            <h5 class="text-muted mt-3">Aucun bien trouvé</h5>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

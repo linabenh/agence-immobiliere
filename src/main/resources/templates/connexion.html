@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion | IMMO FST</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 400px; /* Limite la largeur du formulaire */
+            padding: 2rem;
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            background: white;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .login-header h1 {
+            font-weight: 800;
+            color: #0d6efd;
+            font-size: 1.8rem;
+        }
+        .form-control {
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            border: 1px solid #dee2e6;
+        }
+        .form-control:focus {
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.1);
+        }
+        .btn-login {
+            border-radius: 8px;
+            padding: 0.6rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <div class="login-header">
+            <h1><i class="bi bi-building-check"></i> Connexion</h1>
+            <p class="text-muted small">Heureux de vous revoir !</p>
+        </div>
+
+        <div th:if="${param.error}" class="alert alert-danger py-2 small">
+            Email ou mot de passe incorrect.
+        </div>
+        <div th:if="${param.success}" class="alert alert-success py-2 small">
+            Compte créé avec succès !
+        </div>
+
+        <form th:action="@{/connexion}" method="post">
+            <div class="mb-3">
+                <label class="form-label small fw-bold">Adresse e-mail</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-muted"></i></span>
+                    <input type="email" name="email" class="form-control border-start-0" placeholder="admin@gmail.com" required>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label small fw-bold">Mot de passe</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
+                    <input type="password" name="motDePasse" class="form-control border-start-0" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-login w-100 mb-3">
+                Se connecter
+            </button>
+
+            <div class="text-center">
+                <a th:href="@{/inscription}" class="text-decoration-none small text-muted">
+                    Pas de compte ? <span class="text-primary fw-bold">Créer un compte</span>
+                </a>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

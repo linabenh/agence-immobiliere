@@ -1,0 +1,15 @@
+<div class="card shadow-sm mt-4">
+    <div class="card-header bg-white fw-bold">
+        <i class="bi bi-bell text-primary"></i> Mes Notifications
+    </div>
+    <ul class="list-group list-group-flush">
+        <li th:each="m : ${mesMessages}" class="list-group-item">
+            <strong th:text="${m.sujet}"></strong>
+            <p class="small text-muted mb-0" th:text="${m.contenu}"></p>
+            <small class="text-secondary" th:text="${#temporals.format(m.dateEnvoi, 'dd/MM/yyyy HH:mm')}"></small>
+        </li>
+        <li th:if="${#lists.isEmpty(mesMessages)}" class="list-group-item text-muted">
+            Aucune nouvelle notification.
+        </li>
+    </ul>
+</div>

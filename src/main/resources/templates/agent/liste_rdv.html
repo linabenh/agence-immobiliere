@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Planning des visites | IMMO FST</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
+    <style>
+        .nav-pills .nav-link.active { background-color: #198754; }
+        .nav-link { color: #6c757d; font-weight: 600; }
+        #calendar { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); min-height: 650px; }
+        .fc-event { cursor: pointer; padding: 2px; transition: transform 0.2s; }
+        .fc-event:hover { transform: scale(1.02); }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container py-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold"><i class="bi bi-calendar3 text-success"></i> Planning Visites</h2>
+            <a th:href="@{/biens}" class="btn btn-outline-secondary rounded-pill">Retour aux annonces</a>
+        </div>
+
+        <ul class="nav nav-pills mb-4 bg-white p-2 rounded-pill shadow-sm d-inline-flex" id="rdvTab" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active rounded-pill" id="list-tab" data-bs-toggle="tab" data-bs-target="#listView" type="button">
+                    <i class="bi bi-list-ul"></i> Vue Liste
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link rounded-pill" id="calendar-tab" data-bs-toggle="tab" data-bs-target="#calendarView" type="button">
+                    <i class="bi bi-calendar-event"></i> Vue Calendrier
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="listView">
+                <div class="table-responsive bg-white p-4 rounded-4 shadow-sm">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Date & Heure</th>
+                                <th>Bien Immobilier</th>
+                                <th>Client</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="r : ${lesRendezVous}">
+                                <td class="fw-bold text-primary" th:text="${#temporals.format(r.dateHeure, 'dd/MM/yyyy HH:mm')}"></td>
+                                <td th:text="${r.bien.titre}"></td>
+                                <td th:text="${r.client.nom + ' ' + r.client.prenom}"></td>
+                                <td>
+                                    <span th:classappend="${r.statut == 'ACCEPTE' ? 'badge bg-success' : (r.statut == 'REFUSE' ? 'badge bg-danger' : 'badge bg-warning text-dark')}" 
+                                          th:text="${r.statut == 'EN_ATTENTE' ? 'En attente' : (r.statut == 'ACCEPTE' ? 'Confirmé' : 'Annulé')}"></span>
+                                </td>
+                                <td>
+                                    <div th:if="${r.statut == 'EN_ATTENTE'}" class="btn-group">
+                                        <form th:action="@{/agent/rendezvous/statut}" method="post" class="d-inline">
+                                            <input type="hidden" name="id" th:value="${r.id}">
+                                            <input type="hidden" name="action" value="accepter">
+                                            <button type="submit" class="btn btn-sm btn-success">Accepter</button>
+                                        </form>
+                                        <form th:action="@{/agent/rendezvous/statut}" method="post" class="d-inline ms-1">
+                                            <input type="hidden" name="id" th:value="${r.id}">
+                                            <input type="hidden" name="action" value="refuser">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Refuser</button>
+                                        </form>
+                                    </div>
+                                    <span th:unless="${r.statut == 'EN_ATTENTE'}" class="text-muted small">Traité</span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(lesRendezVous)}">
+                                <td colspan="5" class="text-center py-4 text-muted">Aucun rendez-vous planifié.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="calendarView">
+                <div id="calendar"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+    
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+            var calendarEl = document.getElementById('calendar');
+            
+            /*<![CDATA[*/
+            var rdvData = /*[[${lesRendezVous}]]*/ [];
+            /*]]>*/
+
+            var events = rdvData.map(function(r) {
+                var color = r.statut === 'ACCEPTE' ? '#198754' : (r.statut === 'REFUSE' ? '#dc3545' : '#ffc107');
+                return {
+                    title: r.client.nom + " (" + r.bien.titre + ")",
+                    start: r.dateHeure,
+                    backgroundColor: color,
+                    borderColor: 'transparent',
+                    extendedProps: {
+                        statut: r.statut,
+                        client: r.client.nom + " " + r.client.prenom,
+                        bien: r.bien.titre
+                    }
+                };
+            });
+
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'fr',
+                navLinks: true, // Permet de cliquer sur les numéros de jour
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                buttonText: {
+                    today: "Aujourd'hui",
+                    month: "Mois",
+                    week: "Semaine",
+                    day: "Jour"
+                },
+                // Action quand on clique sur une case vide du jour
+                dateClick: function(info) {
+                    calendar.changeView('timeGridDay', info.dateStr);
+                },
+                events: events,
+                eventClick: function(info) {
+                    alert("Détails de la visite :\n" + 
+                          "Client : " + info.event.extendedProps.client + "\n" +
+                          "Bien : " + info.event.extendedProps.bien + "\n" +
+                          "Statut : " + info.event.extendedProps.statut);
+                }
+            });
+
+            // Correction : Rendu forcé lors de l'activation de l'onglet calendrier
+            var calendarTab = document.getElementById('calendar-tab');
+            calendarTab.addEventListener('shown.bs.tab', function () {
+                calendar.render();
+            });
+        });
+    </script>
+</body>
+</html>

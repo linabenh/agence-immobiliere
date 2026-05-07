@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Boîte de Réception | IMMO FST</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        .card { transition: transform 0.2s; }
+        .card:hover { transform: translateY(-5px); }
+        .btn-reply { font-size: 0.8rem; font-weight: 600; }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container py-5">
+        
+        <div class="card shadow-sm border-0 rounded-4 mb-5">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <h3 class="mb-0 fw-bold text-primary"><i class="bi bi-person-badge"></i> Espace Agent</h3>
+                    <div class="ms-4 border-start ps-4">
+                        <a th:href="@{/messages/liste}" class="btn btn-primary rounded-pill me-2">
+                            <i class="bi bi-chat-left-text"></i> Messages
+                        </a>
+                        <a th:href="@{/agent/rendezvous}" class="btn btn-outline-primary rounded-pill">
+                            <i class="bi bi-calendar-check"></i> Rendez-vous
+                        </a>
+                    </div>
+                </div>
+                <a th:href="@{/biens}" class="btn btn-outline-secondary rounded-pill">Quitter</a>
+            </div>
+        </div>
+
+        <h2 class="fw-bold text-dark mb-4"><i class="bi bi-inbox-fill text-primary"></i> Boîte de Réception</h2>
+
+        <div th:if="${#lists.isEmpty(messages)}" class="alert alert-white text-center shadow-sm rounded-4">
+            <p class="mb-0 text-muted">Aucun message reçu pour le moment.</p>
+        </div>
+
+        <div th:each="msg : ${messages}" class="card shadow-sm mb-4 border-0 rounded-4">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="badge bg-primary px-3 py-2" th:text="'Bien : ' + ${msg.bien.reference}"></span>
+                    <small class="text-muted fw-bold" th:text="${msg.dateEnvoi != null ? #temporals.format(msg.dateEnvoi, 'dd/MM/yyyy HH:mm') : ''}"></small>
+                </div>
+                
+                <h5 class="fw-bold mb-1" th:text="${msg.expediteur.nom + ' ' + msg.expediteur.prenom}"></h5>
+                <p class="text-muted small mb-3">
+                    <i class="bi bi-envelope"></i> <span th:text="${msg.expediteur.email}"></span>
+                    <span class="ms-2" th:if="${msg.expediteur.telephone != null}">
+                        <i class="bi bi-telephone ms-2"></i> <span th:text="${msg.expediteur.telephone}"></span>
+                    </span>
+                </p>
+                
+                <div class="bg-light p-3 rounded-3 border-start border-primary border-4 shadow-sm mb-3">
+                    <p class="mb-0 text-dark" style="white-space: pre-line;" th:text="${msg.contenu}"></p>
+                </div>
+
+                <div class="mt-4 border-top pt-3">
+                    <form th:action="@{/messages/repondre}" method="post" class="row g-2">
+                        <input type="hidden" name="messageId" th:value="${msg.id}">
+                        <div class="col-10">
+                            <input type="text" name="contenuReponse" class="form-control form-control-sm rounded-pill" 
+                                   placeholder="Écrivez votre réponse ici..." required>
+                        </div>
+                        <div class="col-2 text-end">
+                            <button type="submit" class="btn btn-sm btn-success rounded-pill w-100 btn-reply">
+                                <i class="bi bi-send"></i> Répondre
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="mt-2 text-start">
+                    <a th:href="@{/biens/{id}(id=${msg.bien.id})}" class="btn btn-sm btn-link text-decoration-none p-0 text-muted small">
+                        <i class="bi bi-eye"></i> Voir l'annonce concernée
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

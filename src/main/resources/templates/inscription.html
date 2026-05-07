@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription | IMMO FST</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', sans-serif;
+            padding: 20px;
+        }
+        .register-card {
+            width: 100%;
+            max-width: 500px;
+            padding: 2rem;
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            background: white;
+        }
+        .register-header { text-align: center; margin-bottom: 1.5rem; }
+        .register-header h1 { font-weight: 800; color: #198754; font-size: 1.8rem; }
+        .form-label { font-size: 0.85rem; margin-bottom: 0.4rem; }
+        .form-control { border-radius: 8px; padding: 0.55rem 0.8rem; }
+        .btn-register { border-radius: 8px; padding: 0.7rem; font-weight: 600; margin-top: 1rem; }
+    </style>
+</head>
+<body>
+
+    <div class="register-card">
+        <div class="register-header">
+            <h1><i class="bi bi-person-plus-fill"></i> Inscription</h1>
+            <p class="text-muted small">Créez votre compte pour accéder au service</p>
+        </div>
+
+        <div th:if="${erreur}" class="alert alert-danger py-2 small" th:text="${erreur}"></div>
+
+        <form th:action="@{/inscription}" method="post" onsubmit="return validerMdp()">
+            
+            <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Prénom</label>
+                    <input type="text" name="prenom" class="form-control" placeholder="Jean" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Nom</label>
+                    <input type="text" name="nom" class="form-control" placeholder="Dupont" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Numéro de téléphone</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-telephone"></i></span>
+                    <input type="tel" name="telephone" class="form-control" placeholder="+216 -- --- ---" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Adresse e-mail</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+                    <input type="email" name="email" class="form-control" placeholder="exemple@mail.com" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Mot de passe</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                    <input type="password" id="mdp" name="password" class="form-control" placeholder="••••••••" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Confirmer le mot de passe</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-check-circle"></i></span>
+                    <input type="password" id="confirm_mdp" class="form-control" placeholder="••••••••" required>
+                </div>
+                <div id="error_msg" class="text-danger small mt-1" style="display:none;">
+                    <i class="bi bi-exclamation-triangle"></i> Les mots de passe ne correspondent pas.
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold">Je suis un :</label>
+                <select name="role" class="form-select" required>
+                    <option value="ROLE_CLIENT">Visiteur (Client)</option>
+                    <option value="ROLE_AGENT">Agent Immobilier</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-success btn-register w-100">
+                Créer mon compte
+            </button>
+
+            <div class="text-center mt-3">
+                <a th:href="@{/connexion}" class="text-decoration-none small text-muted">
+                    Déjà inscrit ? <span class="text-success fw-bold">Se connecter</span>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function validerMdp() {
+            const mdp = document.getElementById("mdp").value;
+            const confirm = document.getElementById("confirm_mdp").value;
+            const errorDiv = document.getElementById("error_msg");
+
+            if (mdp !== confirm) {
+                errorDiv.style.display = "block";
+                return false; 
+            }
+            errorDiv.style.display = "none";
+            return true;
+        }
+    </script>
+</body>
+</html>

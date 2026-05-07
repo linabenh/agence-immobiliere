@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Mes Messages Envoyés</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f4f7f6; }
+        .msg-card { border: none; border-radius: 12px; transition: 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .msg-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .border-accent { border-left: 5px solid #0d6efd !important; }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold text-dark"><i class="bi bi-chat-left-text-fill text-primary me-2"></i>Mes Demandes</h2>
+            <a th:href="@{/biens}" class="btn btn-outline-primary rounded-pill px-4 fw-bold">
+                <i class="bi bi-house-door me-1"></i> Retour au catalogue
+            </a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(messages)}" class="text-center py-5 bg-white rounded-4 shadow-sm">
+            <i class="bi bi-chat-square-dots text-muted opacity-25" style="font-size: 4rem;"></i>
+            <p class="mt-3 text-muted fw-bold">Vous n'avez pas encore envoyé de messages à l'agence.</p>
+        </div>
+
+        <div th:each="msg : ${messages}" class="card msg-card mb-4 border-0">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h5 class="fw-bold text-primary mb-1" th:text="${msg.bien.titre}">Titre du Bien</h5>
+                        <span class="badge bg-light text-dark border" th:text="'Réf: ' + ${msg.bien.reference}"></span>
+                    </div>
+                    <span class="text-muted small fw-bold">
+                        <i class="bi bi-clock me-1"></i>
+                        <span th:text="${msg.dateEnvoi != null ? #temporals.format(msg.dateEnvoi, 'dd/MM/yyyy HH:mm') : 'Date inconnue'}"></span>
+                    </span>
+                </div>
+                
+                <div class="p-3 bg-light rounded-3 border-accent">
+                    <p class="mb-0 text-dark" style="white-space: pre-line;" th:text="${msg.contenu}"></p>
+                </div>
+
+                <div class="mt-3 text-end">
+                    <a th:href="@{/biens/{id}(id=${msg.bien.id})}" class="btn btn-sm btn-link text-decoration-none fw-bold">
+                        Voir l'annonce originale <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

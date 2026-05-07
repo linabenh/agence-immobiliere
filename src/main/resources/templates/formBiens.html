@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion du Bien Immobilier</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f4f7f6; }
+        .card { border: none; border-radius: 15px; }
+        .card-header { border-radius: 15px 15px 0 0 !important; }
+        .form-label { font-size: 0.9rem; color: #495057; }
+        .upload-section { background-color: #f8f9fa; border: 2px dashed #0d6efd; border-radius: 10px; }
+        .img-preview { width: 100px; height: 75px; object-fit: cover; border-radius: 5px; border: 1px solid #ddd; }
+        /* Style pour le bouton de suppression sur l'image */
+        .btn-delete-photo { 
+            position: absolute; 
+            top: -5px; 
+            right: -5px; 
+            padding: 0px 5px; 
+            font-size: 0.8rem; 
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+    </style>
+</head>
+<body class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white p-3">
+                    <h4 class="mb-0">
+                        <i class="bi bi-house-door"></i> 
+                        <span th:text="${bien.id == null ? 'Nouvelle Propriété' : 'Modifier la Propriété'}"></span>
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="@{/save}" th:object="${bien}" method="post" enctype="multipart/form-data">
+                        
+                        <input type="hidden" th:field="*{id}">
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Référence</label>
+                                <input type="text" th:field="*{reference}" class="form-control" 
+                                       placeholder="ex: REF-2026-01" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Type de Bien</label>
+                                <select th:field="*{type}" class="form-select" required>
+                                    <option th:each="t : ${T(com.fst.immobilier.entity.TypeBien).values()}" 
+                                            th:value="${t}" th:text="${t}"></option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Titre de l'annonce</label>
+                            <input type="text" th:field="*{titre}" class="form-control" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Description détaillée</label>
+                            <textarea th:field="*{description}" class="form-control" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="mb-4 p-3 upload-section">
+                            <label class="form-label fw-bold text-primary mb-3 d-block">
+                                <i class="bi bi-images"></i> Gestion des Photos
+                            </label>
+                            
+                            <div th:if="${bien.id != null and not #lists.isEmpty(bien.photos)}" class="mb-4 d-flex flex-wrap gap-3">
+                                <div th:each="p : ${bien.photos}" class="position-relative">
+                                    <img th:src="@{/uploads/{url}(url=${p.url})}" class="img-preview shadow-sm" alt="Photo">
+                                    
+                                    <a th:href="@{/deletePhoto/{id}(id=${p.id}, bienId=${bien.id})}" 
+                                       class="btn btn-danger btn-delete-photo shadow"
+                                       onclick="return confirm('Voulez-vous vraiment supprimer cette photo ?')"
+                                       title="Supprimer cette photo">
+                                        <i class="bi bi-x-lg"></i>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <label class="form-label small fw-bold">Ajouter de nouvelles photos :</label>
+                            <input type="file" name="imageFiles" class="form-control" 
+                                   multiple accept="image/jpeg, image/png, image/webp">
+                            <div class="mt-2 text-muted small">
+                                <i class="bi bi-info-circle"></i> Sélectionnez un ou plusieurs fichiers. Max 5 Mo/fichier.
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold">Prix (DT)</label>
+                                <input type="number" th:field="*{prix}" class="form-control" step="0.001" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold">Surface (m²)</label>
+                                <input type="number" th:field="*{surface}" class="form-control" step="0.1" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold">Pièces</label>
+                                <input type="number" th:field="*{nbPieces}" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Ville</label>
+                                <input type="text" th:field="*{ville}" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Statut actuel</label>
+                                <select th:field="*{statut}" class="form-select" required>
+                                    <option th:each="s : ${T(com.fst.immobilier.entity.StatutBien).values()}" 
+                                            th:value="${s}" th:text="${s}"></option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Adresse</label>
+                            <input type="text" th:field="*{adresse}" class="form-control">
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-success w-100 py-2 fw-bold shadow-sm">
+                                <i class="bi bi-check-circle"></i> Enregistrer les modifications
+                            </button>
+                            <a th:href="@{/biens}" class="btn btn-outline-secondary w-100 mt-2">
+                                <i class="bi bi-x-circle"></i> Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
